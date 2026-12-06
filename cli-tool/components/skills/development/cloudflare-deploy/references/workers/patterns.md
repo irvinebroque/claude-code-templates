@@ -122,8 +122,19 @@ describe('Worker', () => {
 
 ## Deployment
 
+Use the [`cf` CLI](https://developers.cloudflare.com/cf/) with [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (or Wrangler for existing `wrangler.jsonc` projects):
+
 ```bash
-npx wrangler deploy              # production
+# cf CLI
+cf deploy                                # Build and deploy to production
+cf deploy --mode staging                 # Deploy named mode
+cf deploy --dry-run                      # Validate build without uploading
+cf build && cf deploy --prebuilt --mode production  # CI two-step deploy
+cf previews deploy                       # Deploy branch preview
+cf workers versions create --message "Add feature"
+
+# Existing Wrangler projects (wrangler.jsonc)
+npx wrangler deploy                      # Production
 npx wrangler deploy --env staging
 npx wrangler versions upload --message "Add feature"
 npx wrangler rollback

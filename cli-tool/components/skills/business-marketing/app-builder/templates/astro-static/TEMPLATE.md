@@ -63,6 +63,7 @@ project-name/
 |----------|--------|
 | Vercel | Auto-detected |
 | Netlify | Auto-detected |
+| Cloudflare Workers | `cf init .` + `cf deploy` (or `cf deploy ./dist`) |
 | Cloudflare Pages | Auto-detected |
 | GitHub Pages | Build + deploy action |
 

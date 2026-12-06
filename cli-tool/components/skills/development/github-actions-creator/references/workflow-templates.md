@@ -693,6 +693,8 @@ jobs:
 
 ## Cloudflare Workers Deploy
 
+Uses the [`cf` CLI](https://developers.cloudflare.com/cf/ci/) with a committed [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (for existing Wrangler-only projects, `cloudflare/wrangler-action@v3` remains supported):
+
 ```yaml
 name: Deploy Worker
 
@@ -713,21 +715,28 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      CF_SEND_TELEMETRY: "false"
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - run: npm ci
 
-      - name: Deploy
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          command: ${{ github.ref == 'refs/heads/main' && 'deploy' || 'deploy --dry-run' }}
+      - run: npx cf build
+
+      - run: npx cf deploy --prebuilt --mode production --dry-run
+
+      - name: Deploy to Cloudflare Workers
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: npx cf deploy --prebuilt --mode production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 ```
 
 ---
