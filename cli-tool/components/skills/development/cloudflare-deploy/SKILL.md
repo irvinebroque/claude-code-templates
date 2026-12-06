@@ -1,6 +1,6 @@
 ---
 name: cloudflare-deploy
-description: Deploy applications and infrastructure to Cloudflare using Workers, Pages, and related platform services. Use when the user asks to deploy, host, publish, or set up a project on Cloudflare.
+description: Deploy applications and infrastructure to Cloudflare Workers, Static Assets, Pages, and related platform services. Use when the user asks to deploy, host, publish, or set up a project on Cloudflare.
 author: openai
 ---
 
@@ -13,17 +13,22 @@ Consolidated skill for building on the Cloudflare platform. Use decision trees b
 - When sandboxing blocks the deployment network calls, rerun with `sandbox_permissions=require_escalated`.
 - The deployment might take a few minutes. Use appropriate timeout values.
 
-## Authentication (Required Before Deploy)
+## CLI & Authentication (Required Before Deploy)
 
-Verify auth before `wrangler deploy`, `wrangler pages deploy`, or `npm run deploy`:
+For new projects and apps without a Wrangler config, use the [`cf` CLI](https://developers.cloudflare.com/cf/) with automatic configuration (`cf init .` or `cf deploy`) and [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/):
 
 ```bash
-npx wrangler whoami    # Shows account if authenticated
+npm install --global cf
+cf auth whoami         # Shows account if authenticated
+cf init .              # Auto-detects framework/assets and writes cloudflare.config.ts
+cf dev                 # Local development server
+cf deploy              # Build and deploy (or `cf deploy ./dist` for static output)
 ```
 
 Not authenticated? → `references/wrangler/auth.md`
-- Interactive/local: `wrangler login` (one-time OAuth)
-- CI/CD: Set `CLOUDFLARE_API_TOKEN` env var
+- Interactive/local: `cf auth login` (one-time OAuth; `--no-browser` over SSH/containers)
+- CI/CD: Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` env vars ([`cf` in CI](https://developers.cloudflare.com/cf/ci/))
+- Existing Wrangler project (`wrangler.jsonc`/`wrangler.toml`, no `cloudflare.config.ts`): keep `npx wrangler whoami` / `npx wrangler deploy`, or convert with `cf migrate`
 
 ## Quick Decision Trees
 
@@ -31,8 +36,9 @@ Not authenticated? → `references/wrangler/auth.md`
 
 ```
 Need to run code?
-├─ Serverless functions at the edge → workers/
-├─ Full-stack web app with Git deploys → pages/
+├─ Serverless functions, APIs, full-stack web apps, & Git builds → workers/
+├─ Static sites, SPAs, & full-stack frontend + API assets → static-assets/ (on Workers)
+├─ Existing Cloudflare Pages project → pages/
 ├─ Stateful coordination/real-time → durable-objects/
 ├─ Long-running multi-step jobs → workflows/
 ├─ Run containers → containers/
@@ -116,6 +122,7 @@ Need IaC? → pulumi/ (Pulumi), terraform/ (Terraform), or api/ (REST API)
 | Product | Reference |
 |---------|-----------|
 | Workers | `references/workers/` |
+| Workers Static Assets | `references/static-assets/` |
 | Pages | `references/pages/` |
 | Pages Functions | `references/pages-functions/` |
 | Durable Objects | `references/durable-objects/` |
@@ -186,6 +193,7 @@ Need IaC? → pulumi/ (Pulumi), terraform/ (Terraform), or api/ (REST API)
 ### Developer Tools
 | Product | Reference |
 |---------|-----------|
+| `cf` CLI | [Cloudflare CLI Docs](https://developers.cloudflare.com/cf/) (`references/workers/configuration.md`) |
 | Wrangler | `references/wrangler/` |
 | Miniflare | `references/miniflare/` |
 | C3 | `references/c3/` |

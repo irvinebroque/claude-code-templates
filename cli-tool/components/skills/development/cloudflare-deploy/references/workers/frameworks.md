@@ -1,6 +1,22 @@
 # Workers Frameworks
 
-## Hono (Recommended)
+## Full-Stack Web Frameworks on Workers
+
+Cloudflare Workers runs full-stack web apps and static frontends alongside edge APIs, bindings, and Git-connected [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/):
+
+- **Vite / React / Vue SPAs & full-stack apps**: Run `cf init .` to auto-configure `@cloudflare/vite-plugin` and [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/), then develop with `cf dev` and deploy with `cf deploy`.
+- **Next.js ([vinext](https://vinext.dev/))**: Use `vinext` to run Next.js (App Router, Pages Router, RSC, Server Actions, ISR) on Cloudflare Workers ([Next.js on Workers guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)):
+  ```bash
+  npx vinext check                  # Check Next.js feature compatibility
+  npx vinext init                   # Add vinext and select Cloudflare Workers
+  npm run dev:vinext                # Local development
+  npm run build:vinext              # Production build
+  npx @vinext/cloudflare deploy     # Deploy to Workers
+  ```
+  For static Next.js exports (`output: "export"`), run `npm run build` and deploy directly with `cf deploy ./out`.
+- **Astro, SvelteKit, React Router, TanStack Start, Nuxt**: Deploy natively to Workers using each framework's Cloudflare adapter or `@cloudflare/vite-plugin` ([Framework Guides](https://developers.cloudflare.com/workers/framework-guides/)).
+
+## Hono (API & Edge Web Framework)
 
 Workers-native web framework with excellent TypeScript support and middleware ecosystem.
 

@@ -6,12 +6,25 @@ Authenticate with Cloudflare before deploying Workers or Pages.
 
 ```
 Need to authenticate?
-├─ Interactive/local dev → wrangler login (recommended)
-├─ CI/CD or headless → CLOUDFLARE_API_TOKEN env var
+├─ New project / cf CLI (local) → cf auth login (recommended)
+├─ Existing Wrangler project (local) → npx wrangler login
+├─ CI/CD or headless → CLOUDFLARE_API_TOKEN (+ CLOUDFLARE_ACCOUNT_ID) env vars
 └─ Terraform/Pulumi → See respective references
 ```
 
-## wrangler login (Recommended)
+## `cf auth login` (Recommended for `cf` CLI)
+
+For projects using the [`cf` CLI](https://developers.cloudflare.com/cf/) and [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (`cf` stores its own credentials separately from Wrangler):
+
+```bash
+npm install --global cf
+cf auth login          # Opens browser, completes OAuth (add --no-browser over SSH/containers)
+cf auth whoami         # Verify: shows active profile and account
+```
+
+For CI/CD with `cf`, set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` ([`cf` in CI](https://developers.cloudflare.com/cf/ci/)).
+
+## `wrangler login` (Existing Wrangler Projects)
 
 One-time OAuth flow for local development:
 

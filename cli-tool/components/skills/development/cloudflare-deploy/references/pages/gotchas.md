@@ -56,23 +56,21 @@
 
 ## Framework-Specific
 
-### ⚠️ Deprecated Frameworks
+### ⚠️ Legacy Pages Adapters (Use Workers Instead)
 
-**Next.js**: Official adapter (`@cloudflare/next-on-pages`) **deprecated** and unmaintained.
-- **Problem**: No updates since 2024; incompatible with Next.js 15+; missing App Router features
-- **Cause**: Cloudflare discontinued official support; community fork exists but limited
-- **Solutions**:
-  1. **Recommended**: Use Vercel (official Next.js host)
-  2. **Advanced**: Self-host on Workers using custom adapter (complex, unsupported)
-  3. **Migration**: Switch to SvelteKit/Nuxt (similar DX, full Pages support)
+**Next.js**: The legacy Pages adapter (`@cloudflare/next-on-pages`) is unmaintained and incompatible with current Next.js releases.
+- **Recommended (Cloudflare Workers)**: Use **[vinext](https://vinext.dev/)** to deploy Next.js (App Router, Pages Router, RSC, Server Actions, ISR) directly on Cloudflare Workers ([Next.js on Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)):
+  ```bash
+  npx vinext check                  # Check compatibility
+  npx vinext init                   # Configure vinext for Cloudflare Workers
+  npm run dev:vinext                # Local dev
+  npm run build:vinext              # Production build
+  npx @vinext/cloudflare deploy     # Deploy to Workers
+  ```
+- **Static exports (`output: "export"`)**: Build and deploy to Workers Static Assets with `cf deploy ./out` (or Pages static hosting).
 
-**Remix**: Official adapter (`@remix-run/cloudflare-pages`) **deprecated**.
-- **Problem**: No maintenance from Remix team; compatibility issues with Remix v2+
-- **Cause**: Remix team deprecated all framework adapters
-- **Solutions**:
-  1. **Recommended**: Migrate to SvelteKit (similar file-based routing, better DX)
-  2. **Alternative**: Use Astro (static-first with optional SSR)
-  3. **Workaround**: Continue using deprecated adapter (no future support)
+**Remix / React Router**: The legacy `@remix-run/cloudflare-pages` adapter is unmaintained.
+- **Recommended (Cloudflare Workers)**: Upgrade to React Router v7 with `@cloudflare/vite-plugin` on Cloudflare Workers ([React Router on Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/react-router/)).
 
 ### ✅ Supported Frameworks
 

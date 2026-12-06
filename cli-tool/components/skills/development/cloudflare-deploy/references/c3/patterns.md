@@ -2,15 +2,24 @@
 
 ## Quick Workflows
 
+For new Workers or existing apps using [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/), start with the [`cf` CLI](https://developers.cloudflare.com/cf/):
+
 ```bash
-# TypeScript API Worker
+# New Worker or auto-configure an existing project with cf CLI
+cf init my-api
+cf init .
+
+# TypeScript API Worker (C3)
 npm create cloudflare@latest my-api -- --type=hello-world --lang=ts --deploy
 
-# Next.js on Pages
-npm create cloudflare@latest my-app -- --type=web-app --framework=next --platform=pages --ts --deploy
+# Next.js on Workers (configures vinext)
+npm create cloudflare@latest my-app -- --framework=next
 
-# Astro static site  
-npm create cloudflare@latest my-blog -- --type=web-app --framework=astro --platform=pages --ts
+# Astro site on Workers (default)
+npm create cloudflare@latest my-blog -- --type=web-app --framework=astro --ts
+
+# Astro site on Cloudflare Pages (explicit --platform=pages)
+npm create cloudflare@latest my-pages-blog -- --type=web-app --framework=astro --platform=pages --ts
 ```
 
 ## CI/CD (GitHub Actions)
@@ -64,12 +73,17 @@ npm create cloudflare@latest my-app -- --template=../my-template
 
 ## Existing Projects
 
-```bash
-# Add Cloudflare to existing Worker
-npm create cloudflare@latest . -- --type=pre-existing --existing-script=./dist/index.js
+Use [`cf init .`](https://developers.cloudflare.com/cf/get-started/first-worker/#start-from-an-existing-project) to auto-configure an existing app with [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (or `npx vinext init` for existing Next.js apps):
 
-# Add to existing framework app
-npm create cloudflare@latest . -- --type=web-app --framework=next --platform=pages --ts
+```bash
+# Auto-configure an existing Vite/framework or static app for Workers
+cf init .
+
+# Add vinext to an existing Next.js app for Workers
+npx vinext check && npx vinext init
+
+# Or import a pre-existing Worker script with C3
+npm create cloudflare@latest . -- --type=pre-existing --existing-script=./dist/index.js
 ```
 
 ## Post-Creation Checklist

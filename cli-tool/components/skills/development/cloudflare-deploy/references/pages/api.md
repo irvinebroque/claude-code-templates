@@ -197,8 +197,8 @@ const data = await event.locals.runtime.env.DB.prepare('SELECT * FROM users').al
 - **Qwik**: Built-in Cloudflare adapter
 - **Solid Start**: `@solidjs/start-cloudflare-pages`
 
-**❌ Deprecated/Unsupported**:
-- **Next.js**: Official adapter (`@cloudflare/next-on-pages`) deprecated. Use Vercel or self-host on Workers.
-- **Remix**: Official adapter (`@remix-run/cloudflare-pages`) deprecated. Migrate to supported frameworks.
+**⚠️ Legacy Pages Adapters (Use Workers)**:
+- **Next.js**: `@cloudflare/next-on-pages` is unmaintained. Deploy Next.js to Cloudflare Workers with [vinext](https://vinext.dev/) ([Next.js on Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)).
+- **Remix**: `@remix-run/cloudflare-pages` is unmaintained. Use React Router v7 on Cloudflare Workers ([React Router on Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/react-router/)).
 
 See [gotchas.md](./gotchas.md#framework-specific) for migration guidance.
