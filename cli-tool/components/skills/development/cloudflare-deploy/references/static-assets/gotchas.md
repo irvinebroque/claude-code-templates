@@ -2,17 +2,18 @@
 
 ### 1. Use Selective Worker-First Routing
 
-Instead of `run_worker_first = true`, use array patterns:
+Instead of `runWorkerFirst: true`, use array patterns in [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (or `run_worker_first` in `wrangler.jsonc`):
 
-```jsonc
-{
-  "assets": {
-    "run_worker_first": [
+```typescript
+// cloudflare.config.ts
+worker: {
+  assets: {
+    runWorkerFirst: [
       "/api/*",           // API routes
       "/admin/*",         // Admin area
-      "!/admin/assets/*"  // Except admin assets
-    ]
-  }
+      "!/admin/assets/*", // Except admin assets
+    ],
+  },
 }
 ```
 
@@ -23,14 +24,15 @@ Instead of `run_worker_first = true`, use array patterns:
 
 ### 2. Leverage Navigation Request Optimization
 
-For SPAs, use `compatibility_date = "2025-04-01"` or later:
+For SPAs, use `compatibilityDate: "2025-04-01"` or later:
 
-```jsonc
-{
-  "compatibility_date": "2025-04-01",
-  "assets": {
-    "not_found_handling": "single-page-application"
-  }
+```typescript
+// cloudflare.config.ts
+worker: {
+  compatibilityDate: "2026-01-01",
+  assets: {
+    notFoundHandling: "single-page-application",
+  },
 }
 ```
 
@@ -38,7 +40,7 @@ Navigation requests skip Worker invocation, reducing costs.
 
 ### 3. Type Safety with Bindings
 
-Always type your environment:
+Run `cf workers types` (or let `@cloudflare/vite-plugin` generate `.cloudflare/types/index.d.ts` automatically) when declaring `ASSETS: bindings.assets()`. For manual typing:
 
 ```typescript
 interface Env {

@@ -1,18 +1,26 @@
 # C3 (create-cloudflare)
 
-Official CLI for scaffolding Cloudflare Workers and Pages projects with templates, TypeScript, and instant deployment.
+CLI for scaffolding Cloudflare Workers and Pages projects with framework templates, TypeScript, and deployment setup. For new Workers or configuring an existing project with [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/), you can also start directly with the [`cf` CLI](https://developers.cloudflare.com/cf/) (`cf init my-worker` or `cf init .`).
 
 ## Quick Start
 
 ```bash
-# Interactive (recommended for first-time)
+# New Worker or auto-configure an existing app with cf CLI
+cf init my-worker
+cf init .
+
+# Interactive C3 scaffold
 npm create cloudflare@latest my-app
 
 # Worker (API/WebSocket/Cron)
 npm create cloudflare@latest my-api -- --type=hello-world --ts
 
-# Pages (static/SSG/full-stack)
-npm create cloudflare@latest my-site -- --type=web-app --framework=astro --platform=pages
+# Web framework on Workers (default — includes Static Assets & Workers Builds)
+npm create cloudflare@latest my-site -- --framework=astro
+npm create cloudflare@latest my-next-app -- --framework=next   # Configures vinext on Workers
+
+# Cloudflare Pages (explicit --platform=pages)
+npm create cloudflare@latest my-pages-site -- --type=web-app --framework=astro --platform=pages
 ```
 
 ## Platform Decision Tree
@@ -21,24 +29,21 @@ npm create cloudflare@latest my-site -- --type=web-app --framework=astro --platf
 What are you building?
 
 ├─ API / WebSocket / Cron / Email handler
-│   └─ Workers (default) - no --platform flag needed
-│       npm create cloudflare@latest my-api -- --type=hello-world
-
-├─ Static site / SSG / Documentation
-│   └─ Pages - requires --platform=pages
-│       npm create cloudflare@latest my-site -- --type=web-app --framework=astro --platform=pages
-
-├─ Full-stack app (Next.js/Remix/SvelteKit)
-│   ├─ Need Durable Objects, Queues, or Workers-only features?
-│   │   └─ Workers (default)
-│   └─ Otherwise use Pages for git integration and branch previews
-│       └─ Add --platform=pages
-
-└─ Convert existing project
-    └─ npm create cloudflare@latest . -- --type=pre-existing --existing-script=./src/worker.ts
+│   └─ Workers (default) — `cf init my-api` or `npm create cloudflare@latest my-api -- --type=hello-world`
+│
+├─ Static site / SPA / SSG / Full-stack app (Vite, Astro, SvelteKit, React Router, Nuxt, Next.js via vinext)
+│   └─ Workers (default — Static Assets + Git-connected Workers Builds & Preview URLs)
+│       cf init .  (existing app)  |  npm create cloudflare@latest my-app -- --framework=<name>
+│
+├─ Existing project without Cloudflare config
+│   └─ cf init .  (auto-detects framework/assets and writes cloudflare.config.ts)
+│
+└─ Targeting Cloudflare Pages specifically
+    └─ Add --platform=pages
+        npm create cloudflare@latest my-site -- --type=web-app --framework=astro --platform=pages
 ```
 
-**Critical:** Pages projects require `--platform=pages` flag. Without it, C3 defaults to Workers.
+**Note:** C3 defaults to Workers for both APIs and web frameworks. Pass `--platform=pages` only when targeting Cloudflare Pages specifically.
 
 ## Interactive Flow
 

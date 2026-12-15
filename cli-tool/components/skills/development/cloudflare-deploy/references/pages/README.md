@@ -28,11 +28,11 @@ npm create cloudflare@latest my-app
 # Select framework → auto-setup + deploy
 ```
 
-## vs Workers
+## Workers vs Pages
 
-- **Pages**: Static sites, JAMstack, frameworks, git workflow, file-based routing
-- **Workers**: Pure APIs, complex routing, WebSockets, scheduled tasks, email handlers
-- **Combine**: Pages Functions use Workers runtime, can bind to Workers
+- **Workers**: Static sites, SPAs, full-stack frameworks, APIs, Git-connected [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), Preview URLs, WebSockets, Durable Objects, scheduled tasks, and email handlers (configured with the [`cf` CLI](https://developers.cloudflare.com/cf/) and [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/))
+- **Pages**: Existing Pages projects, static sites with `/functions` file-based routing, and Pages Git workflows
+- **Combine**: Pages Functions run on the Workers runtime and can bind to Workers via Service Bindings
 
 ## Quick Start
 

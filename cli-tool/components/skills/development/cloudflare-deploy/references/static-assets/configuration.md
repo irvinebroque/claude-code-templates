@@ -1,26 +1,85 @@
 ## Configuration
 
-### Basic Setup
+### Automatic Setup with `cf` (Recommended)
 
-Minimal configuration requires only `assets.directory`:
+Run `cf init .` in a supported app so the [`cf` CLI](https://developers.cloudflare.com/cf/) automatically detects your framework and writes [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/):
 
-```jsonc
-{
-  "name": "my-worker",
-  "compatibility_date": "2025-01-01",  // Use current date for new projects
-  "assets": {
-    "directory": "./dist"
-  }
-}
+```bash
+npm install --global cf@latest
+cf init .      # Configures supported Vite and framework projects
+cf dev         # Local development
+cf deploy      # Build and deploy
 ```
 
-### Full Configuration Options
+For static sites without a supported builder, use the site’s own build and preview commands, even after `cf init .`. Deploy the output directory directly (or use the generated deploy script):
+
+```bash
+cf deploy ./dist           # Replace ./dist with your output directory
+cf previews deploy ./dist  # For a preview instead
+```
+
+### Customizing `cloudflare.config.ts`
+
+Set `"type": "module"` in `package.json` and include `cf` in `devDependencies` (added automatically by `cf init .`). Note that `cloudflare.config.ts` does **not** have an `assets.directory` field—static assets come from Vite's client build (`@cloudflare/vite-plugin`), `assetsDirectory` in `wrangler.config.ts` for Wrangler builds, or positional `cf deploy ./dist`.
+
+```typescript
+// cloudflare.config.ts
+import { bindings, defineConfig } from "cf/config";
+import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
+
+export default defineConfig({
+  worker: {
+    name: "my-worker",
+    entrypoint,
+    compatibilityDate: "2026-01-01",
+    assets: {
+      notFoundHandling: "single-page-application",
+      htmlHandling: "auto-trailing-slash",
+      runWorkerFirst: ["/api/*", "!/api/docs/*"],
+    },
+    env: {
+      ASSETS: bindings.assets(),
+    },
+  },
+});
+```
+
+For assets-only Vite/static projects, omit `entrypoint` and `env.ASSETS`:
+
+```typescript
+// cloudflare.config.ts
+import { defineConfig } from "cf/config";
+
+export default defineConfig({
+  worker: {
+    name: "my-site",
+    compatibilityDate: "2026-01-01",
+    assets: {
+      notFoundHandling: "single-page-application", // or "404-page" for static sites with 404.html
+    },
+  },
+});
+```
+
+**Configuration keys (`worker.assets` in `cloudflare.config.ts` / `assets` in `wrangler.jsonc`):**
+
+- `notFoundHandling` (`not_found_handling`): Behavior when asset not found
+  - `"single-page-application"`: Serve `/index.html` for non-asset paths (default for SPAs)
+  - `"404-page"`: Serve `/404.html` if present, otherwise 404
+  - `"none"`: Return 404 for missing assets
+- `htmlHandling` (`html_handling`): URL trailing slash behavior
+- `runWorkerFirst` (`run_worker_first`): `boolean | string[]` — routes that invoke Worker before checking assets
+- `ASSETS: bindings.assets()` (`assets.binding` in Wrangler): Access assets in Worker code via `env.ASSETS.fetch(request)`
+
+### Existing Wrangler Projects (`wrangler.jsonc`)
+
+For projects that already use `wrangler.jsonc`:
 
 ```jsonc
 {
   "name": "my-worker",
   "main": "src/index.ts",
-  "compatibility_date": "2025-01-01",
+  "compatibility_date": "2026-01-01",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
@@ -30,17 +89,6 @@ Minimal configuration requires only `assets.directory`:
   }
 }
 ```
-
-**Configuration keys:**
-
-- `directory` (string, required): Path to assets folder (e.g. `./dist`, `./public`, `./build`)
-- `binding` (string, optional): Name to access assets in Worker code (e.g. `env.ASSETS`). Default: `"ASSETS"`
-- `not_found_handling` (string, optional): Behavior when asset not found
-  - `"single-page-application"`: Serve `/index.html` for non-asset paths (default for SPAs)
-  - `"404-page"`: Serve `/404.html` if present, otherwise 404
-  - `"none"`: Return 404 for missing assets
-- `html_handling` (string, optional): URL trailing slash behavior
-- `run_worker_first` (boolean | string[], optional): Routes that invoke Worker before checking assets
 
 ### not_found_handling Modes
 
@@ -126,31 +174,23 @@ node_modules/
 
 ### Vite Plugin Integration
 
-For Vite-based projects, use `@cloudflare/vite-plugin`:
+For Vite-based projects, `cf init .` installs `@cloudflare/vite-plugin` and adds `cloudflare()` to `vite.config.ts`. The plugin reads `cloudflare.config.ts` and bundles Vite's client build output as static assets automatically:
 
 ```typescript
 // vite.config.ts
-import { defineConfig } from 'vite';
-import { cloudflare } from '@cloudflare/vite-plugin';
+import { defineConfig } from "vite";
+import { cloudflare } from "@cloudflare/vite-plugin";
 
 export default defineConfig({
-  plugins: [
-    cloudflare({
-      assets: {
-        directory: './dist',
-        binding: 'ASSETS'
-      }
-    })
-  ]
+  plugins: [cloudflare()],
 });
 ```
 
 **Features:**
 
-- Automatic asset detection during dev
-- Hot module replacement for assets
-- Production build integration
-- Requires: Wrangler 4.0.0+, `@cloudflare/vite-plugin` 1.0.0+
+- Automatic asset detection and serving during `cf dev`
+- Hot module replacement for client assets and Worker code
+- Production Build Output written to `.cloudflare/output/v1/` on `cf build` / `cf deploy`
 
 ### Key Compatibility Dates
 
@@ -160,27 +200,23 @@ export default defineConfig({
 
 Use current date for new projects. See [Compatibility Dates](https://developers.cloudflare.com/workers/configuration/compatibility-dates/) for full list.
 
-### Environment-Specific Configuration
+### Mode-Specific Configuration
 
-Use `wrangler.jsonc` environments for different configs:
+Use function-form `defineConfig(({ mode }) => ...)` in `cloudflare.config.ts` for staging vs production:
 
-```jsonc
-{
-  "name": "my-worker",
-  "assets": { "directory": "./dist" },
-  "env": {
-    "staging": {
-      "assets": {
-        "not_found_handling": "404-page"
-      }
+```typescript
+// cloudflare.config.ts
+import { defineConfig } from "cf/config";
+
+export default defineConfig(({ mode }) => ({
+  worker: {
+    name: mode === "staging" ? "my-worker-staging" : "my-worker",
+    compatibilityDate: "2026-01-01",
+    assets: {
+      notFoundHandling: mode === "staging" ? "404-page" : "single-page-application",
     },
-    "production": {
-      "assets": {
-        "not_found_handling": "single-page-application"
-      }
-    }
-  }
-}
+  },
+}));
 ```
 
-Deploy with: `wrangler deploy --env staging`
+Deploy with: `cf deploy --mode staging` (or `wrangler deploy --env staging` for existing `wrangler.jsonc` projects).

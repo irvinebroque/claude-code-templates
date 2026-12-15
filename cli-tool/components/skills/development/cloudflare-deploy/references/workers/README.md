@@ -29,21 +29,40 @@ export default {
 
 ## Essential Commands
 
+Use the [`cf` CLI](https://developers.cloudflare.com/cf/) with [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) for new projects:
+
 ```bash
-npx wrangler dev                    # Local dev
-npx wrangler dev --remote           # Remote dev (actual resources)
-npx wrangler deploy                 # Production
-npx wrangler deploy --env staging   # Specific environment
-npx wrangler tail                   # Stream logs
-npx wrangler secret put API_KEY     # Set secret
+npm install --global cf@latest       # Install cf CLI (Node.js LTS; Bun unsupported)
+cf init my-worker && cd my-worker    # Create a new Worker project
+cf init .                            # OR: configure a supported existing app
+cf dev                               # Local dev server
+cf build                             # Build to .cloudflare/output/v1/
+cf deploy                            # Build and deploy to production
+cf deploy --mode staging             # Deploy a specific mode
+cf deploy ./dist                     # Deploy a pre-built static output directory
+cf previews deploy                   # Preview a supported app; use `cf previews deploy ./dist` for static output
+cf workers types                     # Generate .cloudflare/types/index.d.ts
+cf observability tail --worker NAME  # Stream logs (requires Workers Logs)
+```
+
+For existing projects that already use `wrangler.jsonc`/`wrangler.toml`:
+
+```bash
+npx wrangler dev                     # Local dev
+npx wrangler deploy                  # Production
+npx wrangler deploy --env staging    # Specific environment
+npx wrangler tail                    # Stream logs
+npx wrangler secret put API_KEY      # Set secret
 ```
 
 ## When to Use Workers
 
+- Full-stack web applications (React, Vue, Astro, SvelteKit, React Router, TanStack Start, Nuxt, and Next.js via [vinext](https://vinext.dev/))
+- Static sites and SPAs with [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)
+- Git-connected CI/CD and preview URLs with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)
 - API endpoints at the edge
 - Request/response transformation
 - Authentication/authorization layers
-- Static asset optimization
 - A/B testing and feature flags
 - Rate limiting and security
 - Proxy/routing logic
@@ -51,10 +70,20 @@ npx wrangler secret put API_KEY     # Set secret
 
 ## Quick Start
 
+**New project:**
 ```bash
-npm create cloudflare@latest my-worker -- --type hello-world
+npm install --global cf@latest
+cf init my-worker
 cd my-worker
-npx wrangler dev
+cf dev
+cf deploy
+```
+
+**Existing app (automatic configuration):**
+```bash
+cf init .    # Configures a supported framework and writes cloudflare.config.ts
+cf dev
+cf deploy
 ```
 
 ## Handler Signatures
@@ -76,15 +105,19 @@ async tail(events: TraceItem[], env: Env, ctx: ExecutionContext): Promise<void>
 ## Resources
 
 **Docs**: https://developers.cloudflare.com/workers/  
+**`cf` CLI**: https://developers.cloudflare.com/cf/  
+**`cloudflare.config.ts`**: https://developers.cloudflare.com/cf/projects/cloudflare-config/  
+**Workers Builds (Git CI/CD)**: https://developers.cloudflare.com/workers/ci-cd/builds/  
+**Static Assets**: https://developers.cloudflare.com/workers/static-assets/  
 **Examples**: https://developers.cloudflare.com/workers/examples/  
 **Runtime APIs**: https://developers.cloudflare.com/workers/runtime-apis/
 
 ## In This Reference
 
-- [Configuration](./configuration.md) - wrangler.jsonc setup, bindings, environments
+- [Configuration](./configuration.md) - `cf init`, `cloudflare.config.ts` (and `wrangler.jsonc`), bindings, modes
 - [API](./api.md) - Runtime APIs, bindings, execution context
 - [Patterns](./patterns.md) - Common workflows, testing, optimization
-- [Frameworks](./frameworks.md) - Hono, routing, validation
+- [Frameworks](./frameworks.md) - Full-stack frameworks (`vinext`, Vite, Astro, SvelteKit), Hono, routing
 - [Gotchas](./gotchas.md) - Common issues, limits, troubleshooting
 
 ## Reading Order

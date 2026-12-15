@@ -29,7 +29,7 @@ This skill teaches **deployment principles**, not bash scripts to copy.
 What are you deploying?
 │
 ├── Static site / JAMstack
-│   └── Vercel, Netlify, Cloudflare Pages
+│   └── Cloudflare Workers, Vercel, Netlify, Cloudflare Pages
 │
 ├── Simple web app
 │   ├── Managed → Railway, Render, Fly.io
