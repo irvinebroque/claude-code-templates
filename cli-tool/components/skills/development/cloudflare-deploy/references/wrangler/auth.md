@@ -17,7 +17,7 @@ Need to authenticate?
 For projects using the [`cf` CLI](https://developers.cloudflare.com/cf/) and [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (`cf` stores its own credentials separately from Wrangler):
 
 ```bash
-npm install --global cf
+npm install --global cf@latest
 cf auth login          # Opens browser, completes OAuth (add --no-browser over SSH/containers)
 cf auth whoami         # Verify: shows active profile and account
 ```

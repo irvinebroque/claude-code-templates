@@ -18,9 +18,9 @@ Consolidated skill for building on the Cloudflare platform. Use decision trees b
 For new projects and apps without a Wrangler config, use the [`cf` CLI](https://developers.cloudflare.com/cf/) with automatic configuration (`cf init .` or `cf deploy`) and [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/):
 
 ```bash
-npm install --global cf
+npm install --global cf@latest
 cf auth whoami         # Shows account if authenticated
-cf init .              # Auto-detects framework/assets and writes cloudflare.config.ts
+cf init .              # Detects supported frameworks/assets and writes cloudflare.config.ts
 cf dev                 # Local development server
 cf deploy              # Build and deploy (or `cf deploy ./dist` for static output)
 ```

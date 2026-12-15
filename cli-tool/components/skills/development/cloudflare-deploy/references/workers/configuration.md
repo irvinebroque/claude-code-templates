@@ -5,12 +5,12 @@
 Start with the [`cf` CLI](https://developers.cloudflare.com/cf/) so you do not have to hand-author configuration from scratch:
 
 ```bash
-npm install --global cf
+npm install --global cf@latest
 cf init my-worker   # New project
 cf init .           # Auto-configure an existing project
 ```
 
-`cf init .` detects the framework or static output, installs `cf` (and `@cloudflare/vite-plugin` for Vite projects), adds a `deploy` script (while `cf init my-worker` scaffolds a full project with `dev`, `build`, and `deploy` scripts), and generates [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/). Requires `"type": "module"` in `package.json` and Node.js LTS (Bun is not supported for loading `cloudflare.config.ts`).
+`cf init .` detects the framework or static output, installs `cf` (and `@cloudflare/vite-plugin` for Vite projects), adds a `deploy` script (while `cf init my-worker` scaffolds a full project with `dev`, `build`, and `deploy` scripts), and generates [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/). Set `"type": "module"` in `package.json` and use the latest patch of a supported Node.js LTS release (Bun is not supported for loading `cloudflare.config.ts`).
 
 ### Typed Configuration Example
 
@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => {
       env: {
         ENVIRONMENT: bindings.text(isStaging ? "staging" : "production"),
         MY_KV: bindings.kv({ id: "<KV_NAMESPACE_ID>" }),
-        MY_BUCKET: bindings.r2({ bucketName: "my-bucket" }),
+        MY_BUCKET: bindings.r2({ name: "my-bucket" }),
         DB: bindings.d1({ name: "my-db", id: "<D1_DATABASE_ID>" }),
         API_KEY: bindings.secret(),
       },
@@ -49,11 +49,11 @@ export default defineConfig(({ mode }) => {
 });
 ```
 
-- **Static assets**: `cloudflare.config.ts` does not have an `assets.directory` field; static assets come from Vite's build (`@cloudflare/vite-plugin`), `cf init .`, or positional `cf deploy ./dist`. Add `ASSETS: bindings.assets()` under `worker.env` to fetch assets from Worker code.
+- **Static assets**: `cloudflare.config.ts` does not have an `assets.directory` field; static assets come from Vite's client build (`@cloudflare/vite-plugin`), `assetsDirectory` in `wrangler.config.ts` for Wrangler builds, or positional `cf deploy ./dist`. Add `ASSETS: bindings.assets()` under `worker.env` to fetch assets from Worker code.
 - **Types**: The Cloudflare Vite plugin updates `.cloudflare/types/index.d.ts` automatically; run `cf workers types` to regenerate manually, and include `".cloudflare/types"` and `"cloudflare.config.ts"` in `tsconfig.json`.
 - **Modes**: Function-form `defineConfig(({ mode }) => ...)` returns a complete config per mode (no merging). Deploy with `cf deploy --mode staging`.
-- **Secrets**: Upload with `cf deploy --secrets-file .env.production`, `cf workers secrets update`, or `npx wrangler secret put API_KEY --name my-worker`.
-- **CI/CD**: Run `npx cf build` followed by `npx cf deploy --prebuilt --mode production` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` ([`cf` in CI](https://developers.cloudflare.com/cf/ci/)).
+- **Secrets**: Upload with `cf deploy --secrets-file .env.production`, `cf workers secrets update API_KEY --worker my-worker` for an existing Worker, or `npx wrangler secret put API_KEY --name my-worker` for Wrangler projects.
+- **CI/CD**: Run `npx cf build` followed by `npx cf deploy --prebuilt` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` ([`cf` in CI](https://developers.cloudflare.com/cf/ci/)).
 
 ---
 
@@ -163,8 +163,7 @@ Bindings without IDs are auto-created:
 ### Automatic Type Generation (Recommended)
 
 ```bash
-npm install -D @cloudflare/workers-types
-npx wrangler types  # Generates .wrangler/types/runtime.d.ts from wrangler.jsonc
+npx wrangler types  # Generates worker-configuration.d.ts for existing Wrangler projects
 ```
 
 `tsconfig.json`:
@@ -174,17 +173,15 @@ npx wrangler types  # Generates .wrangler/types/runtime.d.ts from wrangler.jsonc
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022"],
-    "types": ["@cloudflare/workers-types"]
+    "types": ["./worker-configuration.d.ts"]
   },
-  "include": [".wrangler/types/**/*.ts", "src/**/*"]
+  "include": ["src/**/*"]
 }
 ```
 
-Import generated types:
+Use the generated global `Env` type directly:
 
 ```typescript
-import type { Env } from './.wrangler/types/runtime';
-
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     await env.MY_KV.get('key');  // Fully typed, autocomplete works
@@ -236,7 +233,7 @@ interface Env {
 cf deploy                         # Production
 cf deploy --mode staging          # Named mode
 cf deploy --dry-run               # Build and validate only
-cf build && cf deploy --prebuilt --mode production  # CI prebuilt deploy
+cf build && cf deploy --prebuilt  # CI prebuilt deploy
 cf previews deploy                # Branch preview
 
 # Existing Wrangler projects (wrangler.jsonc)

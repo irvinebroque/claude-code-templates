@@ -729,11 +729,11 @@ jobs:
 
       - run: npx cf build
 
-      - run: npx cf deploy --prebuilt --mode production --dry-run
+      - run: npx cf deploy --prebuilt --dry-run
 
       - name: Deploy to Cloudflare Workers
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: npx cf deploy --prebuilt --mode production
+        run: npx cf deploy --prebuilt
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

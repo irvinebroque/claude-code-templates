@@ -32,9 +32,9 @@ export default {
 Use the [`cf` CLI](https://developers.cloudflare.com/cf/) with [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) for new projects:
 
 ```bash
-npm install --global cf              # Install cf CLI (Node.js LTS; Bun unsupported)
-cf init my-worker                    # Create a new Worker project
-cf init .                            # Auto-configure an existing app
+npm install --global cf@latest       # Install cf CLI (Node.js LTS; Bun unsupported)
+cf init my-worker && cd my-worker    # Create a new Worker project
+cf init .                            # OR: configure a supported existing app
 cf dev                               # Local dev server
 cf build                             # Build to .cloudflare/output/v1/
 cf deploy                            # Build and deploy to production
@@ -42,7 +42,7 @@ cf deploy --mode staging             # Deploy a specific mode
 cf deploy ./dist                     # Deploy a pre-built static output directory
 cf previews deploy                   # Deploy a branch preview URL
 cf workers types                     # Generate .cloudflare/types/index.d.ts
-cf observability tail --worker NAME  # Stream logs (or `npx wrangler tail NAME`)
+cf observability tail --worker NAME  # Stream logs (requires Workers Logs)
 ```
 
 For existing projects that already use `wrangler.jsonc`/`wrangler.toml`:
@@ -72,7 +72,7 @@ npx wrangler secret put API_KEY      # Set secret
 
 **New project:**
 ```bash
-npm install --global cf
+npm install --global cf@latest
 cf init my-worker
 cd my-worker
 cf dev

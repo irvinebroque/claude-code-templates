@@ -5,7 +5,7 @@
 Run `cf init .` in an existing project so the [`cf` CLI](https://developers.cloudflare.com/cf/) automatically detects your framework or static output and writes [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/):
 
 ```bash
-npm install --global cf
+npm install --global cf@latest
 cf init .      # Auto-detects Vite/framework or static output and configures the project
 cf dev         # Local development
 cf deploy      # Build and deploy
@@ -19,7 +19,7 @@ cf deploy ./dist    # Or ./public, ./site, ./out, etc.
 
 ### Customizing `cloudflare.config.ts`
 
-Requires `"type": "module"` in `package.json` and `cf` in `devDependencies` (added automatically by `cf init .`). Note that `cloudflare.config.ts` does **not** have an `assets.directory` field—static assets come from Vite's build output (`@cloudflare/vite-plugin`), `cf init .`, or positional `cf deploy ./dist`.
+Set `"type": "module"` in `package.json` and include `cf` in `devDependencies` (added automatically by `cf init .`). Note that `cloudflare.config.ts` does **not** have an `assets.directory` field—static assets come from Vite's client build (`@cloudflare/vite-plugin`), `assetsDirectory` in `wrangler.config.ts` for Wrangler builds, or positional `cf deploy ./dist`.
 
 ```typescript
 // cloudflare.config.ts

@@ -42,9 +42,9 @@ export default app;
 
 ### Typed Environment
 
-```typescript
-import type { Env } from './.wrangler/types/runtime';
+Use the generated global `Env` type. `cf workers types` writes `.cloudflare/types/index.d.ts`; in existing Wrangler projects, `npx wrangler types` writes `worker-configuration.d.ts` by default.
 
+```typescript
 const app = new Hono<{ Bindings: Env }>();
 
 app.get('/data', async (c) => {

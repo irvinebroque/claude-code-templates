@@ -129,7 +129,7 @@ Use the [`cf` CLI](https://developers.cloudflare.com/cf/) with [`cloudflare.conf
 cf deploy                                # Build and deploy to production
 cf deploy --mode staging                 # Deploy named mode
 cf deploy --dry-run                      # Validate build without uploading
-cf build && cf deploy --prebuilt --mode production  # CI two-step deploy
+cf build && cf deploy --prebuilt  # CI two-step deploy
 cf previews deploy                       # Deploy branch preview
 cf workers versions create --message "Add feature"
 

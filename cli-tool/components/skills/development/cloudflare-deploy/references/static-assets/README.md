@@ -7,7 +7,7 @@ Expert guidance for deploying and configuring static assets with Cloudflare Work
 **Framework or Vite app (automatic configuration):**
 
 ```bash
-npm install --global cf
+npm install --global cf@latest
 cf init .        # Detects framework/assets, adds @cloudflare/vite-plugin + cloudflare.config.ts
 cf dev           # Local development server
 cf deploy        # Build and deploy
