@@ -8,7 +8,7 @@ Expert guidance for deploying and configuring static assets with Cloudflare Work
 
 ```bash
 npm install --global cf@latest
-cf init .        # Detects framework/assets, adds @cloudflare/vite-plugin + cloudflare.config.ts
+cf init .        # Configures supported frameworks and generates cloudflare.config.ts
 cf dev           # Local development server
 cf deploy        # Build and deploy
 ```
@@ -17,10 +17,11 @@ cf deploy        # Build and deploy
 
 ```bash
 # Run your build tool first (e.g. npm run build / hugo / zola build / mkdocs build)
-cf deploy ./dist # Deploys the built directory directly as an assets-only Worker
+cf deploy ./dist           # Replace ./dist with your actual output directory
+cf previews deploy ./dist  # For a preview instead
 ```
 
-**Git-connected deploys & PR previews:** Connect the repository via [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) (auto-configures repos without a config file) or deploy previews from CLI/CI with `cf previews deploy`.
+**Git-connected deploys & PR previews:** Connect the repository via [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) or run `cf previews deploy` for a supported app (`cf previews deploy ./dist` for prebuilt assets).
 
 **Optional Worker + `ASSETS` binding** (for API routes, auth, or custom headers alongside static files):
 

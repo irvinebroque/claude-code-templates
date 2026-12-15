@@ -2,19 +2,20 @@
 
 ### Automatic Setup with `cf` (Recommended)
 
-Run `cf init .` in an existing project so the [`cf` CLI](https://developers.cloudflare.com/cf/) automatically detects your framework or static output and writes [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/):
+Run `cf init .` in a supported app so the [`cf` CLI](https://developers.cloudflare.com/cf/) automatically detects your framework and writes [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/):
 
 ```bash
 npm install --global cf@latest
-cf init .      # Auto-detects Vite/framework or static output and configures the project
+cf init .      # Configures supported Vite and framework projects
 cf dev         # Local development
 cf deploy      # Build and deploy
 ```
 
-For static site generators or pre-built directories without a Worker script, build first and deploy the output directory directly:
+For static sites without a supported builder, use the site’s own build and preview commands, even after `cf init .`. Deploy the output directory directly (or use the generated deploy script):
 
 ```bash
-cf deploy ./dist    # Or ./public, ./site, ./out, etc.
+cf deploy ./dist           # Replace ./dist with your output directory
+cf previews deploy ./dist  # For a preview instead
 ```
 
 ### Customizing `cloudflare.config.ts`

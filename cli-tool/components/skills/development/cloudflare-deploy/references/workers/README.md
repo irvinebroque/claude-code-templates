@@ -40,7 +40,7 @@ cf build                             # Build to .cloudflare/output/v1/
 cf deploy                            # Build and deploy to production
 cf deploy --mode staging             # Deploy a specific mode
 cf deploy ./dist                     # Deploy a pre-built static output directory
-cf previews deploy                   # Deploy a branch preview URL
+cf previews deploy                   # Preview a supported app; use `cf previews deploy ./dist` for static output
 cf workers types                     # Generate .cloudflare/types/index.d.ts
 cf observability tail --worker NAME  # Stream logs (requires Workers Logs)
 ```
@@ -81,7 +81,7 @@ cf deploy
 
 **Existing app (automatic configuration):**
 ```bash
-cf init .    # Auto-detects framework/assets and writes cloudflare.config.ts
+cf init .    # Configures a supported framework and writes cloudflare.config.ts
 cf dev
 cf deploy
 ```
